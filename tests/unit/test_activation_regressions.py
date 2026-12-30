@@ -51,3 +51,10 @@ def test_only_invalid_stock_echolink_example_becomes_template():
     expression = '{{ ' + task['when'][-1] + ' }}'
     for text, expected in [('[el0]\ncall = INVALID ; Change this!\n', 'True'), ('[el0](!)\ncall = INVALID\n', 'True'), ('[el0]\ncall = N0CALL-L\n', 'False')]:
         assert environment().from_string(expression).render(echolink_packaged_conf={'content': __import__('base64').b64encode(text.encode()).decode()}).strip() == expected
+
+def test_custom_echolink_inherits_packaged_operational_defaults():
+    template = (ROOT / 'roles/echolink/templates/echolink.conf.j2').read_text()
+    assert template.splitlines()[0] == '[el0](node-factory-packaged-example)'
+    assert 'call = {{ echolink_call }}' in template
+    assert 'pwd = {{ vault_echolink_password }}' in template
+    assert 'astnode = {{ echolink_astnode }}' in template
