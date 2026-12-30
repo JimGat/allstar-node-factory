@@ -47,7 +47,7 @@ def test_echolink_directive_matches_packaged_trailing_comment():
 def test_only_invalid_stock_echolink_example_becomes_template():
     task = next(t for t in tasks('echolink') if t['name'] == 'Disable only the invalid packaged EchoLink example')
     assert task['ansible.builtin.lineinfile']['path'] == '/etc/asterisk/echolink.conf'
-    assert task['ansible.builtin.lineinfile']['line'] == '[el0](!)'
+    assert task['ansible.builtin.lineinfile']['line'] == '[node-factory-packaged-example](!)'
     expression = '{{ ' + task['when'][-1] + ' }}'
     for text, expected in [('[el0]\ncall = INVALID ; Change this!\n', 'True'), ('[el0](!)\ncall = INVALID\n', 'True'), ('[el0]\ncall = N0CALL-L\n', 'False')]:
         assert environment().from_string(expression).render(echolink_packaged_conf={'content': __import__('base64').b64encode(text.encode()).decode()}).strip() == expected

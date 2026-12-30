@@ -47,7 +47,7 @@
   ansible.builtin.lineinfile:
     path: /etc/asterisk/echolink.conf
     regexp: '^\[el0\](?:\(!\))?\s*$'
-    line: '[el0](!)'
+    line: '[node-factory-packaged-example](!)'
     backup: true
   become: true
   when:
