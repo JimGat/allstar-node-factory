@@ -43,6 +43,20 @@
   when: echolink_enabled | bool
   no_log: true
 
+- name: Disable only the invalid packaged EchoLink example
+  ansible.builtin.lineinfile:
+    path: /etc/asterisk/echolink.conf
+    regexp: '^\[el0\](?:\(!\))?\s*$'
+    line: '[el0](!)'
+    backup: true
+  become: true
+  when:
+    - echolink_enabled | bool
+    - >-
+      echolink_packaged_conf.content | b64decode
+      is regex('(?ms)^\[el0\](?:\(!\))?[ \t]*$(?:(?!^\[).)*?^call[ \t]*=[ \t]*INVALID[ \t]*(?:;[^\n]*)?$')
+  notify: Restart asterisk
+
 - name: Render EchoLink configuration
   ansible.builtin.template:
     src: echolink.conf.j2
@@ -59,7 +73,7 @@
 - name: Enable the EchoLink channel module for production
   ansible.builtin.lineinfile:
     path: /etc/asterisk/modules.conf
-    regexp: '^\s*(?:no)?load\s*=\s*chan_echolink\.so\s*$'
+    regexp: '^\s*(?:no)?load\s*=\s*chan_echolink\.so\s*(?:;.*)?$'
     line: load = chan_echolink.so
     state: present
   become: true
@@ -69,7 +83,7 @@
 - name: Disable the EchoLink channel module outside production
   ansible.builtin.lineinfile:
     path: /etc/asterisk/modules.conf
-    regexp: '^\s*(?:no)?load\s*=\s*chan_echolink\.so\s*$'
+    regexp: '^\s*(?:no)?load\s*=\s*chan_echolink\.so\s*(?:;.*)?$'
     line: noload = chan_echolink.so
     state: present
   become: true

@@ -79,6 +79,6 @@ If a material acceptance check fails:
 
 1. Stop the new Asterisk, EchoLink, and Broadcastify identity-bearing services. Expected: the new node no longer registers or transmits.
 2. Set `production_services_enabled: false` on the new inventory. Expected: the fail-safe state is recorded.
-3. With replacement inactivity, process absence, and identity-listener absence verified, explicitly unmask the legacy unit if masked (`systemctl unmask asterisk`), then `systemctl enable --now asterisk`. Expected: legacy registration and its actually configured integrations/links return; do not invent or enable absent feeds.
+3. With replacement inactivity, process absence, and identity-listener absence verified, explicitly unmask the legacy unit if masked (`systemctl unmask asterisk`), then start the old server's Asterisk with `systemctl enable --now asterisk`. Expected: legacy registration and its actually configured integrations/links return; do not invent or enable absent feeds.
 4. Re-run inbound/outbound audio and DTMF tests. Expected: legacy service is functional.
 5. Preserve the new host for diagnosis; do not delete either server. Expected: both rollback paths remain available.

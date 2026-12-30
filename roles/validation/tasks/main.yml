@@ -348,7 +348,7 @@
               ~ '\n'
               ~ (validation_asl_install.stderr | default(''))
             )
-            is not regex('(?im)^\\s*(?:Error:|FATAL:)')
+            is not regex('(?im)^[ ]*(?:Error:|FATAL:)')
           )
           else 'FAIL'
         }}
@@ -364,7 +364,7 @@
               ~ '\n'
               ~ (validation_node_auth.stderr | default(''))
             )
-            is not regex('(?im)^\\s*Error:')
+            is not regex('(?im)^[ ]*(?:Error:|FATAL:)')
           )
           else 'FAIL'
         }}
@@ -390,7 +390,7 @@
           if (
             validation_sockets.rc == 0
             and validation_sockets.stdout | default('')
-            is regex('(?m)^udp\\s+.*:' ~ (asl_iax_port | string) ~ '\\b')
+            is regex('(?m)^udp[ ]+.*:' ~ (asl_iax_port | string) ~ '(?![0-9])')
           )
           else 'FAIL'
         }}
@@ -435,8 +435,8 @@
             validation_echolink_module.rc | default(1) == 0
             and 'chan_echolink.so' in (validation_echolink_module.stdout | default(''))
             and '0 modules loaded' not in (validation_echolink_module.stdout | default(''))
-            and validation_sockets.stdout | default('') is regex('(?m)^udp\\s+.*:5198\\b')
-            and validation_sockets.stdout | default('') is regex('(?m)^udp\\s+.*:5199\\b')
+            and validation_sockets.stdout | default('') is regex('(?m)^udp[ ]+.*:5198(?![0-9])')
+            and validation_sockets.stdout | default('') is regex('(?m)^udp[ ]+.*:5199(?![0-9])')
           )
           else 'FAIL'
         }}
