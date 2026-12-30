@@ -9,7 +9,7 @@ This is the operator runbook for blue/green replacement. Do not delete the old s
 - Provider backup and firewall are enabled.
 - Raw legacy evidence and snapshots are outside Git.
 - `production_services_enabled: false` is committed in private inventory.
-- The legacy VM is retained unchanged for rollback, and its intended service state is explicitly recorded. Never allow both old and new identity-bearing services to run.
+- The legacy VM is retained for rollback, and its intended service state is explicitly recorded. Do not stop a working legacy node merely to stage its replacement. At an operator-approved legacy-stop gate, stop and persistently disable Asterisk; if it reappears or requires stronger retention protection, mask the unit and verify its link resolves to `/dev/null`, with no Asterisk process or identity listeners. A disabled legacy unit with `Restart=always` has previously reappeared. Never allow both old and new identity-bearing services to run.
 
 ## Stage
 
@@ -65,11 +65,11 @@ Expected: non-production checks are `PASS`; identity checks are `NOT_APPLICABLE`
   --extra-vars @../allstar-node-inventory/vault/production.yml
 ```
 
-Expected: one HTTP registration, one EchoLink login, one Broadcastify feed, and exactly one permanent DVSwitch link.
+Expected: one HTTP registration and only the explicitly enabled integrations and topology links. EchoLink, Broadcastify, and permanent-link counts must match the private deployment record; a disabled feature is `NOT_APPLICABLE`, not a reason to enable it. An inbound permanent link initiated by a peer does not imply a local startup macro.
 
 ## Functional acceptance
 
-Verify inbound and outbound AllStarLink connections, two-way audio, DTMF, telemetry, EchoLink inbound/outbound behavior, Broadcastify presence and quality, Allmon3 control, AllScan control, and the DVSwitch link. Expected: every item is recorded `PASS` in a redacted private report.
+Verify inbound and outbound AllStarLink connections, two-way audio, DTMF, telemetry, authenticated dashboard controls, and each enabled integration/link. Record EchoLink inbound/outbound behavior and Broadcastify presence/quality only when those features are enabled; verify anonymous AllScan remains read-only when public Read Only is approved. Expected: applicable items are recorded `PASS`, and disabled features `NOT_APPLICABLE`, in a redacted private report.
 
 Run the reboot matrix in order: cloud-host cold reboot, Asterisk-only restart, bounded network interruption, DVSwitch-node reboot, audio/DTMF retest, and final backup. Expected: services and the permanent link recover after every applicable test. If the DVSwitch reboot cannot be performed, acceptance is incomplete.
 
@@ -79,6 +79,6 @@ If a material acceptance check fails:
 
 1. Stop the new Asterisk, EchoLink, and Broadcastify identity-bearing services. Expected: the new node no longer registers or transmits.
 2. Set `production_services_enabled: false` on the new inventory. Expected: the fail-safe state is recorded.
-3. Restore or start the old server. Expected: old Asterisk registration, EchoLink login, Broadcastify feed, and DVSwitch link return.
+3. With replacement inactivity, process absence, and identity-listener absence verified, explicitly unmask the legacy unit if masked (`systemctl unmask asterisk`), then `systemctl enable --now asterisk`. Expected: legacy registration and its actually configured integrations/links return; do not invent or enable absent feeds.
 4. Re-run inbound/outbound audio and DTMF tests. Expected: legacy service is functional.
 5. Preserve the new host for diagnosis; do not delete either server. Expected: both rollback paths remain available.

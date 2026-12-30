@@ -81,3 +81,24 @@ def test_asl_web_ui_staging_checks_asterisk_remains_inactive() -> None:
     assert "systemctl" in rendered
     assert "is-active" in rendered
     assert "Asterisk must remain inactive" in rendered
+
+
+def test_custom_fragment_directories_support_web_ui_atomic_saves() -> None:
+    tasks = yaml.safe_load(text(ROOT / "roles" / "asl3_core" / "tasks" / "main.yml"))
+    task = next(
+        item
+        for item in tasks
+        if item.get("name") == "Create the managed Asterisk configuration directory"
+    )
+
+    assert task["ansible.builtin.file"] == {
+        "path": "{{ item }}",
+        "state": "directory",
+        "owner": "root",
+        "group": "asterisk",
+        "mode": "0770",
+    }
+    assert task["loop"] == [
+        "/etc/asterisk/custom",
+        "/etc/asterisk/custom/rpt",
+    ]

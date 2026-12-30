@@ -28,6 +28,8 @@ The Web UI is not a second source of truth. Private inventory and factory templa
 
 Use this reconciliation workflow:
 
+When a factory-owned fragment appears as `root: read-only`, use the Web UI's **Fix permissions** action and re-enter the operator's PAM password. The factory keeps managed fragments `root:asterisk 0640` but makes only the native custom-fragment directories `root:asterisk 0770`, allowing the package's supported ownership repair and atomic save. The subsequent factory reconciliation restores root ownership of the managed file.
+
 1. Use the Web UI's **Review and save** diff to inspect the exact files and lines it proposes to change.
 2. For a factory-owned setting, update private inventory and the relevant template or narrowly scoped hook. Run the factory check/apply sequence and verify the resulting Web UI view. A Web UI-only edit is temporary drift and is not a completed change.
 3. For measured hardware values or a setting the factory does not yet model, the Web UI may make the initial change. Capture its diff and audit entry, add the proven value to private inventory/templates, then run factory check/apply before declaring it durable.

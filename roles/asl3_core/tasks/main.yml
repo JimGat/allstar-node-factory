@@ -238,7 +238,7 @@
     state: directory
     owner: root
     group: asterisk
-    mode: "0750"
+    mode: "0770"
   loop:
     - /etc/asterisk/custom
     - /etc/asterisk/custom/rpt
